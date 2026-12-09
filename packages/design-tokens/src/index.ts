@@ -9,9 +9,10 @@
  * Direction: premium, expressive, distinctive, modern. Dark-first, with a
  * light theme. Foundation is Midnight #0B0B0F; Kyro Blue #2962FF is the
  * brand blue (not a working fill — the working fill is primaryFill #1D54ED);
- * Kyro Purple #8A3FFC is the secondary accent; coral is a single value
- * #FF5A3C (no hover/pressed/bright/deep token — a coral control keeps
- * #FF5A3C in every state). The gradient lives in the chevron only, never
+ * Kyro Purple #8A3FFC is the secondary accent; coral is #FF5A3C, with a deeper
+ * value #E02200 (coralDeep) for normal-size coral text on light only — never a
+ * fill, never a hover/pressed value, never a second accent. A coral control
+ * keeps #FF5A3C in every state. The gradient lives in the chevron only, never
  * as a surface, background or text treatment, and never animated.
  *
  * Screens must consume these tokens through the theme provider; hardcoded
@@ -37,6 +38,7 @@ export const colors = {
     violetPale: '#F6F2FF',
     violetTintDark: '#1A1226',
     coral: '#FF5A3C',
+    coralDeep: '#E02200',
     coralPale: '#FFE9E4',
     coralTintDark: '#2E1512',
     white: '#FFFFFF',
@@ -87,8 +89,9 @@ export const colors = {
     },
   },
 
-  // Loop stage colours (JSON color.loop). combine.textLight is #0B0B0F
-  // (primary text) — the Combine-on-light exception, NOT coral.
+  // Loop stage colours (JSON color.loop). combine.textLight is #E02200
+  // (coralDeep) — normal-size coral text on white only (4.77:1); on muted
+  // light surfaces the Combine name stays primary text.
   loop: {
     start: {
       name: 'Start',
@@ -106,7 +109,7 @@ export const colors = {
       name: 'Combine',
       color: '#FF5A3C',
       textDark: '#FF5A3C',
-      textLight: '#0B0B0F',
+      textLight: '#E02200',
     },
     resolve: {
       name: 'Resolve',
@@ -149,8 +152,9 @@ export const colors = {
     coralTint: '#2E1512',
   },
 
-  // Light theme. coralText is OPEN (OPEN-01): no AA value for normal-size
-  // coral text on light exists, so the field is omitted — do not invent one.
+  // Light theme. coralText is #E02200 (coralDeep, OPEN-01 closed 9 Dec 2026)
+  // — normal-size coral text on white only (4.77:1); on muted light surfaces
+  // it is large-text-only (4.10–4.34:1).
   light: {
     background: '#FFFFFF',
     surface: '#FFFFFF',
@@ -169,6 +173,7 @@ export const colors = {
     disabledText: '#A1A1AA',
     blueText: '#1D54ED',
     violetText: '#8A3FFC',
+    coralText: '#E02200',
     successText: '#157347',
     warningText: '#8A5A00',
     dangerText: '#B42318',
@@ -201,6 +206,7 @@ export interface ColorScheme {
   disabledText: string;
   blueText: string;
   violetText: string;
+  coralText: string;
   successText: string;
   warningText: string;
   dangerText: string;
@@ -212,7 +218,6 @@ export interface ColorScheme {
   blueTint: string;
   violetTint: string;
   coralTint: string;
-  // coralText is intentionally absent: OPEN-01 (see the light theme above).
 }
 
 export type ThemeName = 'dark' | 'light';

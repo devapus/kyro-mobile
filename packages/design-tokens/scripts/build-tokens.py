@@ -13,8 +13,8 @@ Do not hand-edit the generated TS — change the JSON (via Brand) and re-run.
 
 Mapping (HANDOFF.md §(h), identity v2):
 - ``colors`` = brand / interactive / semantic / loop / dark / light, wholesale.
-  The light theme omits ``coralText``: it is null in the JSON (OPEN-01 — no AA
-  value for normal-size coral text on light). Do not invent one.
+  The light theme carries ``coralText`` #E02200 (coralDeep — OPEN-01 closed
+  9 Dec 2026): normal-size coral text on white only (4.77:1).
 - ``ColorScheme`` gains the v2 fields; ``themes`` keeps working.
 - ``fontFamily`` / ``fontSize`` (mobile, pt) / ``fontSizeWeb`` (px) /
   ``fontWeight`` (numbers; 650 is wordmark-only) / ``typographyRoles`` (roles +
@@ -83,10 +83,9 @@ def main() -> None:
 
     # --- themes ---------------------------------------------------------
     dark = dict(color["dark"])
-    light = {k: v for k, v in color["light"].items() if k != "coralText"}
+    light = dict(color["light"])
     scheme_fields = list(dark.keys())
-    assert "coralText" not in scheme_fields or True
-    scheme_fields = [f for f in scheme_fields if f != "coralText"]
+    assert set(scheme_fields) == set(light.keys()), "dark/light theme fields differ"
     scheme = "\n".join(f"  {f}: string;" for f in scheme_fields)
 
     # --- shadow: shadowOffsetX/Y -> shadowOffset {width, height} -------
@@ -119,9 +118,10 @@ def main() -> None:
     out.append(" * Direction: premium, expressive, distinctive, modern. Dark-first, with a")
     out.append(" * light theme. Foundation is Midnight #0B0B0F; Kyro Blue #2962FF is the")
     out.append(" * brand blue (not a working fill — the working fill is primaryFill #1D54ED);")
-    out.append(" * Kyro Purple #8A3FFC is the secondary accent; coral is a single value")
-    out.append(" * #FF5A3C (no hover/pressed/bright/deep token — a coral control keeps")
-    out.append(" * #FF5A3C in every state). The gradient lives in the chevron only, never")
+    out.append(" * Kyro Purple #8A3FFC is the secondary accent; coral is #FF5A3C, with a deeper")
+    out.append(" * value #E02200 (coralDeep) for normal-size coral text on light only — never a")
+    out.append(" * fill, never a hover/pressed value, never a second accent. A coral control")
+    out.append(" * keeps #FF5A3C in every state. The gradient lives in the chevron only, never")
     out.append(" * as a surface, background or text treatment, and never animated.")
     out.append(" *")
     out.append(" * Screens must consume these tokens through the theme provider; hardcoded")
@@ -139,21 +139,22 @@ def main() -> None:
     out.append("  // Semantic colours (JSON color.semantic)")
     out.append("  semantic: " + ts(color["semantic"], 1) + ",")
     out.append("")
-    out.append("  // Loop stage colours (JSON color.loop). combine.textLight is #0B0B0F")
-    out.append("  // (primary text) — the Combine-on-light exception, NOT coral.")
+    out.append("  // Loop stage colours (JSON color.loop). combine.textLight is #E02200")
+    out.append("  // (coralDeep) — normal-size coral text on white only (4.77:1); on muted")
+    out.append("  // light surfaces the Combine name stays primary text.")
     out.append("  loop: " + ts(color["loop"], 1) + ",")
     out.append("")
     out.append("  // Dark theme foundation (default)")
     out.append("  dark: " + ts(dark, 1) + ",")
     out.append("")
-    out.append("  // Light theme. coralText is OPEN (OPEN-01): no AA value for normal-size")
-    out.append("  // coral text on light exists, so the field is omitted — do not invent one.")
+    out.append("  // Light theme. coralText is #E02200 (coralDeep, OPEN-01 closed 9 Dec 2026)")
+    out.append("  // — normal-size coral text on white only (4.77:1); on muted light surfaces")
+    out.append("  // it is large-text-only (4.10–4.34:1).")
     out.append("  light: " + ts(light, 1) + ",")
     out.append("} as const;")
     out.append("")
     out.append("export interface ColorScheme {")
     out.append(scheme)
-    out.append("  // coralText is intentionally absent: OPEN-01 (see the light theme above).")
     out.append("}")
     out.append("")
     out.append("export type ThemeName = 'dark' | 'light';")
