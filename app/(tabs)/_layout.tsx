@@ -41,38 +41,25 @@
  */
 import { Ionicons } from '@expo/vector-icons';
 import { NativeTabs } from 'expo-router/native-tabs';
-import type { ComponentProps } from 'react';
+import { Platform } from 'react-native';
 import { useTheme } from '../../src/theme/ThemeProvider';
-
-type TabIconName = ComponentProps<typeof Ionicons>['name'];
-
-/**
- * One tab in the native tab bar. `prominent` is the native prominent-tab
- * flag (iOS 27+ only — see the header note); pass it only for Create.
- */
-function TabTrigger({
-  name,
-  label,
-  icon,
-  prominent = false,
-}: {
-  name: string;
-  label: string;
-  icon: TabIconName;
-  prominent?: boolean;
-}) {
-  return (
-    <NativeTabs.Trigger name={name} prominent={prominent}>
-      <NativeTabs.Trigger.Icon
-        src={<NativeTabs.Trigger.VectorIcon family={Ionicons} name={icon} />}
-      />
-      <NativeTabs.Trigger.Label>{label}</NativeTabs.Trigger.Label>
-    </NativeTabs.Trigger>
-  );
-}
 
 export default function TabLayout() {
   const { theme } = useTheme();
+
+  // The triggers MUST be direct children of <NativeTabs>: the navigator
+  // keeps only children whose element type is exactly NativeTabTrigger
+  // (`filterAllowedChildrenElements` in expo-router) and drops everything
+  // else. A wrapper component around a trigger hides it, the navigator
+  // sees zero screens, and the tab bar renders nothing.
+  //
+  // Icons are native-only. A VectorIcon is converted to an image source
+  // with `expo-font`'s `renderToImageAsync`, which does not exist on web —
+  // the web static export fails in the server render pass on it, and the
+  // web tab bar renders titles only anyway (`NativeTabsView.web`), so no
+  // icon is lost there. The Icon element itself stays a direct child of
+  // its Trigger (no wrapper); the gate only decides whether it renders.
+  const showIcons = Platform.OS !== 'web';
 
   return (
     <NativeTabs
@@ -83,11 +70,46 @@ export default function TabLayout() {
       }}
       backgroundColor={theme.surface}
     >
-      <TabTrigger name="index" label="Home" icon="home-outline" />
-      <TabTrigger name="discover" label="Discover" icon="compass-outline" />
-      <TabTrigger name="create" label="Create" icon="add-circle" prominent />
-      <TabTrigger name="inbox" label="Inbox" icon="mail-outline" />
-      <TabTrigger name="you" label="You" icon="person-outline" />
+      <NativeTabs.Trigger name="index">
+        {showIcons && (
+          <NativeTabs.Trigger.Icon
+            src={<NativeTabs.Trigger.VectorIcon family={Ionicons} name="home-outline" />}
+          />
+        )}
+        <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="discover">
+        {showIcons && (
+          <NativeTabs.Trigger.Icon
+            src={<NativeTabs.Trigger.VectorIcon family={Ionicons} name="compass-outline" />}
+          />
+        )}
+        <NativeTabs.Trigger.Label>Discover</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="create" prominent>
+        {showIcons && (
+          <NativeTabs.Trigger.Icon
+            src={<NativeTabs.Trigger.VectorIcon family={Ionicons} name="add-circle" />}
+          />
+        )}
+        <NativeTabs.Trigger.Label>Create</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="inbox">
+        {showIcons && (
+          <NativeTabs.Trigger.Icon
+            src={<NativeTabs.Trigger.VectorIcon family={Ionicons} name="mail-outline" />}
+          />
+        )}
+        <NativeTabs.Trigger.Label>Inbox</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="you">
+        {showIcons && (
+          <NativeTabs.Trigger.Icon
+            src={<NativeTabs.Trigger.VectorIcon family={Ionicons} name="person-outline" />}
+          />
+        )}
+        <NativeTabs.Trigger.Label>You</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
     </NativeTabs>
   );
 }
