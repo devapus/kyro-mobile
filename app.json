@@ -7,11 +7,14 @@
       },
       "package": "com.kyro.app"
     },
-    "experiments": { "typedRoutes": true },
+    "experiments": {
+      "typedRoutes": true
+    },
     "icon": "./assets/images/icon.png",
-    "ios": { "supportsTablet": true },
+    "ios": {
+      "supportsTablet": true
+    },
     "name": "Kyro",
-    "newArchEnabled": true,
     "orientation": "portrait",
     "plugins": [
       "expo-router",
@@ -29,12 +32,17 @@
             "resizeMode": "contain"
           }
         }
-      ]
+      ],
+      "expo-status-bar"
     ],
     "scheme": "kyro",
     "slug": "kyro",
     "userInterfaceStyle": "automatic",
     "version": "0.1.0",
-    "web": { "bundler": "metro", "favicon": "./assets/images/favicon.png", "output": "static" }
+    "web": {
+      "bundler": "metro",
+      "favicon": "./assets/images/favicon.png",
+      "output": "static"
+    }
   }
 }
