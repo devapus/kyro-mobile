@@ -1,0 +1,75 @@
+/**
+ * Global stylesheet — Tailwind v4 + NativeWind.
+ *
+ * Carried from the founder-pushed scaffold (create-expo template); the
+ * `@theme` block below is the merge's addition (D-13 revised 8 Dec 2026:
+ * NativeWind is the styling standard from M0).
+ *
+ * Source of truth for every value here is
+ * `packages/design-tokens/src/index.ts` (generated from the v2 identity
+ * token JSON, `brand/v2/identity/tokens/design-tokens.json`). This block
+ * is a hand mirror of the *static* brand palette only — the colours and
+ * fonts that do not change between themes. Per-theme surface/text/border
+ * colours live in the token file and are consumed through the
+ * ThemeProvider (`src/theme/ThemeProvider.tsx`), not through CSS: the
+ * app is dark-first with a runtime theme switch, and Tailwind's
+ * `dark:` variant cannot express that on native. If a token value
+ * changes, update both files; the token file wins on any disagreement.
+ *
+ * OPEN-01: there is no AA value for normal-size coral text on light, so
+ * no `--color-coral-text-light` is defined here. Do not invent one.
+ * The gradient lives in the chevron only — it is not wired as a
+ * utility here, and must never be used as a surface, background or text
+ * treatment.
+ */
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
+@import "tailwindcss/utilities.css";
+
+@import "nativewind/theme";
+
+@theme {
+  /* Brand — Midnight foundation */
+  --color-midnight: #0b0b0f;
+  --color-midnight-deep: #050507;
+
+  /* Brand — Kyro Blue is the brand blue, not a working fill */
+  --color-kyro-blue: #2962ff;
+  --color-kyro-blue-bright: #7aa5ff;
+  --color-kyro-blue-pale: #e8eeff;
+  --color-kyro-blue-tint-dark: #101a30;
+
+  /* Working fills (interactive.primaryFill et al.) */
+  --color-kyro-blue-fill: #1d54ed;
+  --color-kyro-blue-hover: #134dec;
+  --color-kyro-blue-pressed: #1145d4;
+
+  /* Brand — Kyro Violet, the secondary accent */
+  --color-kyro-violet: #8a3ffc;
+  --color-kyro-violet-bright: #a97fff;
+  --color-kyro-violet-hover: #792bee;
+  --color-kyro-violet-pressed: #6a13ec;
+  --color-kyro-violet-pale: #f6f2ff;
+  --color-kyro-violet-tint-dark: #1a1226;
+
+  /* Brand — Coral is a single value: no hover/pressed token exists */
+  --color-kyro-coral: #ff5a3c;
+  --color-kyro-coral-pale: #ffe9e4;
+  --color-kyro-coral-tint-dark: #2e1512;
+
+  /* Semantic bases */
+  --color-success: #22a06b;
+  --color-warning: #e8a13a;
+  --color-danger: #e5484d;
+  --color-info: #2962ff;
+
+  /* Loop stage colours */
+  --color-loop-start: #2962ff;
+  --color-loop-branch: #8a3ffc;
+  --color-loop-combine: #ff5a3c;
+  --color-loop-resolve: #22a06b;
+
+  /* Typography — Sora for display, Inter for body/interface/numerals */
+  --font-display: "Sora", sans-serif;
+  --font-body: "Inter", sans-serif;
+}

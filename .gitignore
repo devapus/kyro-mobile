@@ -1,43 +1,54 @@
-# Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
-
-# dependencies
+# Dependencies
 node_modules/
 
-# Expo
-.expo/
+# Build output
 dist/
+build/
+.expo/
 web-build/
-expo-env.d.ts
 
-# Native
-.kotlin/
+# Environment and secrets — never commit real credentials
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Jest transform cache (see cacheDirectory in jest.config.js).
+.jest-cache/
+
+# Logs
+*.log
+logs/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Generated native folders (Continuous Native Generation) — carried from
+# the founder-pushed scaffold; never create or edit ios/ or android/ by hand.
+# Kept from the scaffold's .gitignore; everything above is the M0 set.
+# (expo-env.d.ts is deliberately NOT ignored here: M0 tracks it, unlike
+# the Expo template's gitignore.)
+/ios
+/android
+
+# Metro / native signing artefacts (scaffold set, kept).
+.metro-health-check*
 *.orig.*
 *.jks
 *.p8
 *.p12
 *.key
 *.mobileprovision
+*.pem
 
-# Metro
-.metro-health-check*
+# TypeScript build info
+*.tsbuildinfo
 
-# debug
+# Debug logs (npm/yarn)
 npm-debug.*
 yarn-debug.*
 yarn-error.*
-
-# macOS
-.DS_Store
-*.pem
-
-# local env files
-.env*.local
-
-# typescript
-*.tsbuildinfo
-
-example
-
-# generated native folders
-/ios
-/android

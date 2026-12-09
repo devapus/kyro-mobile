@@ -1,0 +1,65 @@
+name: CI
+
+# Kyro mobile continuous integration.
+# Runs on every pull request and every push to main. A red CI blocks merge.
+# Mobile-only: no database or cache services are needed — the Jest suite
+# verifies the API client against a mocked transport, and `expo export`
+# proves the app bundles.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    name: Install, check, test and export
+    runs-on: ubuntu-latest
+
+    env:
+      EXPO_PUBLIC_API_URL: http://localhost:3000
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Set up pnpm 12
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.26.0
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Check formatting
+        run: pnpm format:check
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Unit tests
+        run: pnpm test
+
+      - name: Export web build
+        run: pnpm export
+
+      # The drift check is LOCAL-ONLY: it diffs the synced shared packages
+      # against a sibling kryo-server checkout (../kyro), which does not
+      # exist on GitHub. Run it here only when that checkout is present
+      # (for example a local CI runner with both repositories side by side);
+      # on GitHub runners this step is a no-op by design. The script itself
+      # also skips cleanly when the sibling is absent. See ADR-008.
+      - name: Shared-package drift check (only when a sibling kryo checkout exists)
+        run: |
+          if [ -d ../kyro ]; then
+            bash scripts/check-shared-sync.sh
+          else
+            echo "No sibling kryo checkout; drift check skipped (local-only check, see ADR-008)."
+          fi

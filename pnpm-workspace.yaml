@@ -1,3 +1,44 @@
+packages:
+  - 'packages/*'
+
+# pnpm blocks postinstall scripts by default. Only the packages below may
+# run their build scripts (pnpm 12 format, written by `pnpm approve-builds`):
+# - @parcel/watcher (Metro's file watcher) has an install script, but it is
+#   a no-op unless npm_config_build_from_source=true; approving it keeps
+#   `pnpm install` from failing on the ignored build (pnpm 12 errors the
+#   install otherwise). The native binding is not built here and Metro
+#   falls back to its default watcher, as verified in M0.
+# - esbuild is approved pre-emptively: it is not in the dependency tree
+#   today (only esbuild-register is), but the Expo/Metro bundler may pull
+#   it in later, and an unapproved build script would then break installs.
+# - @tailwindcss/oxide (Tailwind v4's native engine) has an install script
+#   that fetches the platform binary; without it Tailwind cannot compile
+#   `global.css`, so the stylesheet build fails. The binary is the
+#   published prebuilt artifact for this platform, not a source build.
+allowBuilds:
+  '@parcel/watcher': true
+  esbuild: true
+  '@tailwindcss/oxide': true
+
+# The scaffold's `pnpm.overrides` in package.json (lightningcss 1.30.1)
+# is dead config under pnpm 12 — the `pnpm` field is no longer read —
+# and its own lockfile already carried lightningcss 1.30.1 (NativeWind's
+# peer) alongside 1.33.0 (Tailwind's dep), so the pin was already a
+# no-op. It is dropped, not moved: the merged lockfile keeps the same
+# mixed resolution, verified by the gates below.
+#
+# Overrides (pnpm 12 home: this file, not package.json).
+overrides:
+  # '@react-native/metro-config': the founder-pushed scaffold's lockfile
+  # resolved 0.88.2, which @react-native/community-cli-plugin@0.88.1
+  # rejects as a peer (unmet peer warning on every install). The
+  # verified M0 tree resolved 0.88.1, so pin to that.
+  '@react-native/metro-config': 0.88.1
+
+# Carried from the founder-pushed scaffold (create-expo template): these two
+# packages are excluded from pnpm 12's 24-hour minimum-release-age check.
+# The check itself stays on (founder decision, 8 Dec 2026); only these two
+# pinned packages are exempt, as the scaffold shipped them.
 minimumReleaseAgeExclude:
   - '@react-native/babel-preset@0.88.2'
   - '@react-native/js-polyfills@0.88.2'
